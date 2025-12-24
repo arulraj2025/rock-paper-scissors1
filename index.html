@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rock Paper Scissors - Multiplayer</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✊</text></svg>">
+</head>
+<body>
+    <div class="container">
+        <!-- Home Screen -->
+        <div id="homeScreen" class="screen active">
+            <h1><i class="fas fa-hand-rock"></i> Rock Paper Scissors <i class="fas fa-hand-scissors"></i></h1>
+            
+            <div class="player-card">
+                <div class="player-id">
+                    <h3><i class="fas fa-user"></i> Your Player ID</h3>
+                    <div class="id-display">
+                        <span id="playerId">P1_XXXX</span>
+                        <button onclick="copyPlayerId()" class="btn-icon">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="welcome-card">
+                <h2><i class="fas fa-gamepad"></i> Welcome to Multiplayer RPS!</h2>
+                <p>Play Rock Paper Scissors with friends in real-time. No sign-up required!</p>
+                
+                <div class="rules">
+                    <h3><i class="fas fa-book"></i> Rules:</h3>
+                    <div class="rules-grid">
+                        <div class="rule-item">
+                            <i class="fas fa-hand-rock"></i>
+                            <span>Rock crushes Scissors</span>
+                        </div>
+                        <div class="rule-item">
+                            <i class="fas fa-hand-scissors"></i>
+                            <span>Scissors cuts Paper</span>
+                        </div>
+                        <div class="rule-item">
+                            <i class="fas fa-hand-paper"></i>
+                            <span>Paper covers Rock</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button onclick="showScreen('createScreen')" class="btn btn-primary">
+                    <i class="fas fa-plus-circle"></i> Create New Game
+                </button>
+                <button onclick="showScreen('joinScreen')" class="btn btn-secondary">
+                    <i class="fas fa-sign-in-alt"></i> Join Existing Game
+                </button>
+            </div>
+
+            <div class="quick-guide">
+                <h3><i class="fas fa-lightbulb"></i> Quick Start:</h3>
+                <ol>
+                    <li>Click "Create New Game" to host a game</li>
+                    <li>Share the Game Link with a friend</li>
+                    <li>When they join, both choose your moves</li>
+                    <li>Winner is revealed instantly!</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- Create Game Screen -->
+        <div id="createScreen" class="screen">
+            <h1><i class="fas fa-plus-circle"></i> Create Game</h1>
+            
+            <div class="player-card">
+                <p>Your ID: <strong id="createPlayerId">P1_XXXX</strong></p>
+            </div>
+
+            <div class="game-card">
+                <h2><i class="fas fa-cogs"></i> Game Settings</h2>
+                
+                <div class="form-group">
+                    <label><i class="fas fa-user"></i> Your Name</label>
+                    <input type="text" id="playerName" placeholder="Enter your name" value="Player 1">
+                </div>
+                
+                <div class="form-group">
+                    <label><i class="fas fa-trophy"></i> Best of Rounds</label>
+                    <select id="roundsSelect">
+                        <option value="1">Single Round</option>
+                        <option value="3" selected>Best of 3</option>
+                        <option value="5">Best of 5</option>
+                        <option value="7">Best of 7</option>
+                    </select>
+                </div>
+
+                <button onclick="createGame()" class="btn btn-primary btn-large">
+                    <i class="fas fa-gamepad"></i> Create Game Room
+                </button>
+            </div>
+
+            <div id="gameCreated" class="game-card hidden">
+                <h2><i class="fas fa-check-circle"></i> Game Created!</h2>
+                <p>Share this link with Player 2:</p>
+                
+                <div class="share-link">
+                    <input type="text" id="gameLink" readonly>
+                    <button onclick="copyGameLink()" class="btn-icon">
+                        <i class="fas fa-copy"></i>
+                    </button>
+                </div>
+                
+                <div class="game-info">
+                    <p><i class="fas fa-key"></i> Game ID: <strong id="createdGameId">XXXXXX</strong></p>
+                    <p><i class="fas fa-clock"></i> Created: <span id="createdTime">Just now</span></p>
+                </div>
+
+                <div class="action-buttons">
+                    <button onclick="startCreatedGame()" class="btn btn-primary">
+                        <i class="fas fa-play"></i> Go to Game Room
+                    </button>
+                    <button onclick="showScreen('homeScreen')" class="btn btn-secondary">
+                        <i class="fas fa-home"></i> Back to Home
+                    </button>
+                </div>
+            </div>
+
+            <div class="back-button">
+                <button onclick="showScreen('homeScreen')" class="btn btn-back">
+                    <i class="fas fa-arrow-left"></i> Back
+                </button>
+            </div>
+        </div>
+
+        <!-- Join Game Screen -->
+        <div id="joinScreen" class="screen">
+            <h1><i class="fas fa-sign-in-alt"></i> Join Game</h1>
+            
+            <div class="player-card">
+                <p>Your ID: <strong id="joinPlayerId">P2_XXXX</strong></p>
+            </div>
+
+            <div class="game-card">
+                <h2><i class="fas fa-link"></i> Join with Link</h2>
+                <p>If you received a game link, open it in this browser.</p>
+                
+                <h3><i class="fas fa-key"></i> Or Enter Game ID:</h3>
+                
+                <div class="form-group">
+                    <input type="text" id="gameIdInput" placeholder="Enter Game ID (e.g., GAME_123)" 
+                           onkeypress="handleJoinKeyPress(event)">
+                    <div class="input-hint">
+                        <i class="fas fa-info-circle"></i> Game ID is 6-8 characters
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fas fa-user"></i> Your Name</label>
+                    <input type="text" id="joinPlayerName" placeholder="Enter your name" value="Player 2">
+                </div>
+
+                <button onclick="joinGame()" class="btn btn-primary btn-large">
+                    <i class="fas fa-user-plus"></i> Join Game
+                </button>
+
+                <div id="joinStatus" class="status-message"></div>
+            </div>
+
+            <div class="recent-games">
+                <h3><i class="fas fa-history"></i> Recent Games</h3>
+                <div id="recentGamesList">
+                    <p class="empty-message">No recent games found</p>
+                </div>
+            </div>
+
+            <div class="back-button">
+                <button onclick="showScreen('homeScreen')" class="btn btn-back">
+                    <i class="fas fa-arrow-left"></i> Back
+                </button>
+            </div>
+        </div>
+
+        <!-- Game Room Screen -->
+        <div id="gameScreen" class="screen">
+            <h1><i class="fas fa-trophy"></i> Game Room</h1>
+            
+            <div class="game-header">
+                <div class="game-id">
+                    <p><i class="fas fa-key"></i> Game: <strong id="displayGameId">XXXXXX</strong></p>
+                </div>
+                <div class="game-status">
+                    <p><i class="fas fa-info-circle"></i> Status: <span id="gameStatus">Waiting...</span></p>
+                </div>
+            </div>
+
+            <div class="players-container">
+                <div class="player-box player-1">
+                    <div class="player-header">
+                        <h3><i class="fas fa-user"></i> Player 1</h3>
+                        <span class="player-label" id="player1Label">Host</span>
+                    </div>
+                    <div class="player-info">
+                        <p class="player-name" id="player1Name">Waiting...</p>
+                        <p class="player-id-display" id="player1Id">-</p>
+                    </div>
+                    <div class="choice-display large" id="player1Choice">❓</div>
+                    <div class="player-status" id="player1Status">Not ready</div>
+                </div>
+
+                <div class="vs-circle">
+                    <span>VS</span>
+                </div>
+
+                <div class="player-box player-2">
+                    <div class="player-header">
+                        <h3><i class="fas fa-user"></i> Player 2</h3>
+                        <span class="player-label" id="player2Label">Guest</span>
+                    </div>
+                    <div class="player-info">
+                        <p class="player-name" id="player2Name">Waiting...</p>
+                        <p class="player-id-display" id="player2Id">-</p>
+                    </div>
+                    <div class="choice-display large" id="player2Choice">❓</div>
+                    <div class="player-status" id="player2Status">Not connected</div>
+                </div>
+            </div>
+
+            <!-- Game Controls -->
+            <div id="waitingArea" class="game-controls">
+                <div class="waiting-message">
+                    <i class="fas fa-hourglass-half"></i>
+                    <h3>Waiting for Player 2...</h3>
+                    <p>Share this link to invite:</p>
+                    <div class="share-link-small">
+                        <input type="text" id="inviteLink" readonly>
+                        <button onclick="copyInviteLink()" class="btn-icon-small">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="choiceArea" class="game-controls hidden">
+                <h3><i class="fas fa-mouse-pointer"></i> Choose Your Move</h3>
+                <p id="choiceMessage" class="choice-message">It's your turn!</p>
+                
+                <div class="choice-buttons">
+                    <button onclick="makeChoice('rock')" class="choice-btn rock">
+                        <i class="fas fa-hand-rock"></i>
+                        <span>Rock</span>
+                    </button>
+                    <button onclick="makeChoice('paper')" class="choice-btn paper">
+                        <i class="fas fa-hand-paper"></i>
+                        <span>Paper</span>
+                    </button>
+                    <button onclick="makeChoice('scissors')" class="choice-btn scissors">
+                        <i class="fas fa-hand-scissors"></i>
+                        <span>Scissors</span>
+                    </button>
+                </div>
+                
+                <div class="choice-hint">
+                    <i class="fas fa-lightbulb"></i> Click your choice when ready
+                </div>
+            </div>
+
+            <div id="resultArea" class="game-controls hidden">
+                <h2 id="resultTitle">Round Result</h2>
+                
+                <div class="result-display">
+                    <div class="revealed-choice">
+                        <h4>Player 1 chose:</h4>
+                        <div class="choice-display xlarge" id="revealedPlayer1Choice">❓</div>
+                    </div>
+                    <div class="revealed-choice">
+                        <h4>Player 2 chose:</h4>
+                        <div class="choice-display xlarge" id="revealedPlayer2Choice">❓</div>
+                    </div>
+                </div>
+
+                <div class="result-message">
+                    <p id="resultText">Determining winner...</p>
+                    <div class="score-display">
+                        <span>Score: </span>
+                        <span id="player1Score">0</span> - <span id="player2Score">0</span>
+                    </div>
+                </div>
+
+                <div class="result-actions">
+                    <button onclick="nextRound()" class="btn btn-primary">
+                        <i class="fas fa-redo"></i> Next Round
+                    </button>
+                    <button onclick="endGame()" class="btn btn-secondary">
+                        <i class="fas fa-flag-checkered"></i> End Game
+                    </button>
+                </div>
+            </div>
+
+            <div class="game-rounds">
+                <div class="rounds-info">
+                    <h4><i class="fas fa-list-ol"></i> Game Info</h4>
+                    <p>Best of: <strong id="bestOfRounds">3</strong> rounds</p>
+                    <p>Current Round: <strong id="currentRound">1</strong></p>
+                    <p>Rounds Played: <strong id="roundsPlayed">0</strong></p>
+                </div>
+            </div>
+
+            <div class="back-button">
+                <button onclick="leaveGame()" class="btn btn-back">
+                    <i class="fas fa-sign-out-alt"></i> Leave Game
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notificationContainer"></div>
+
+    <!-- Audio Elements (for sounds) -->
+    <audio id="clickSound" src="data:audio/mpeg;base64,//MkxAA..." preload="auto"></audio>
+    <audio id="winSound" src="data:audio/mpeg;base64,//MkxAA..." preload="auto"></audio>
+
+    <script src="script.js"></script>
+</body>
+</html>
